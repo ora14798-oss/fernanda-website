@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Feliz Cumpleaños Fernanda</title>
+<meta property="og:title" content="Feliz Cumpleaños, Fernanda">
+<meta property="og:description" content="Un regalo especial para ti 🎁">
+<meta property="og:image" content="/cumple/img/hero.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Poppins:wght@300;400;500&display=swap">
+<style>
+:root{
+  --bg:#ebe7e3; --paper:#f6f3ef; --ink:#3b2a22; --brown:#6b4a37; --muted:#8c786b;
+  --gold:#b48a5a; --rose:#c98b80; --line:#d9d1c9; --shadow:rgba(59,42,34,.16);
+  --script:"Great Vibes",cursive; --serif:"Cormorant Garamond",Georgia,serif; --sans:"Poppins",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-weight:300;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+button{font-family:inherit;cursor:pointer}
+.hidden{display:none!important}
+
+/* ============ GAME GATE ============ */
+#gate{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:28px 16px 32px;
+  background:radial-gradient(ellipse at top,#f6efe8 0%,var(--bg) 70%)}
+.gate-head{text-align:center;max-width:460px}
+.gate-head .kicker{font-size:.75rem;letter-spacing:.25em;text-transform:uppercase;color:var(--gold)}
+.gate-head h1{font-family:var(--script);font-weight:400;font-size:clamp(2.4rem,9vw,3.4rem);color:var(--brown);margin:.1em 0 0;line-height:1.1}
+.gate-head p{margin:.4em 0 0;color:var(--muted);font-size:.92rem}
+.stage{position:relative;width:100%;max-width:520px;aspect-ratio:520/300;border-radius:22px;overflow:hidden;
+  background:linear-gradient(#f9e9de 0%,#f3dccd 55%,#ead2c2 100%);box-shadow:0 18px 40px var(--shadow)}
+.stage .sun{position:absolute;right:9%;top:10%;width:13%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fff6e6 0%,#f7d9b3 60%,transparent 70%)}
+.stage .cloud{position:absolute;height:6%;border-radius:99px;background:#fff;opacity:.7;animation:drift 22s linear infinite}
+@keyframes drift{from{transform:translateX(-30%)}to{transform:translateX(110vw)}}
+.step{position:absolute;height:5.5%;border-radius:8px;background:linear-gradient(#a57c5c,#7d5a42);box-shadow:0 4px 0 #5e4230}
+.step::after{content:"";position:absolute;left:6%;right:6%;top:-22%;height:40%;border-radius:8px;background:#9cc29a}
+.step .num{position:absolute;left:50%;top:150%;transform:translateX(-50%);font-size:.62rem;color:#7d5a42;opacity:.75;font-weight:500}
+.step.done::after{background:#e7b4a9}
+#player{position:absolute;width:11%;aspect-ratio:60/86;transform-origin:50% 100%;z-index:3}
+#player svg{width:100%;height:100%;overflow:visible}
+#player.idle svg{animation:bob 1.1s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4%)}}
+#player.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-7%) rotate(-6deg)}40%,80%{transform:translateX(7%) rotate(6deg)}}
+#cake{position:absolute;width:13%;z-index:2}
+#cake .flame{opacity:0;transition:opacity .4s}
+#cake.lit .flame{opacity:1;animation:flick .25s infinite alternate}
+@keyframes flick{to{transform:scale(1.15,.9)}}
+.qcard{width:100%;max-width:520px;background:var(--paper);border-radius:22px;padding:20px 18px 18px;box-shadow:0 10px 30px var(--shadow);text-align:center}
+.qcard .qnum{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.qcard h2{font-family:var(--serif);font-weight:600;font-size:1.45rem;margin:.25em 0 .7em;line-height:1.25;text-wrap:balance}
+.opts{display:grid;gap:10px}
+.opt{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:13px 14px;font-size:.98rem;color:var(--ink);text-align:left;transition:transform .15s,border-color .15s,background .2s}
+.opt:hover{border-color:var(--gold)}
+.opt:active{transform:scale(.98)}
+.opt.ok{background:#e6f1e3;border-color:#8fb98a}
+.opt.no{background:#f7e3df;border-color:#d99a8e}
+.feedback{min-height:1.5em;margin-top:12px;font-size:.92rem;color:var(--brown)}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:10px}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--gold)}
+.enter{display:inline-flex;align-items:center;gap:10px;margin-top:8px;border:none;border-radius:99px;padding:15px 30px;
+  background:var(--brown);color:#fff;font-size:1.05rem;letter-spacing:.03em;box-shadow:0 10px 24px rgba(107,74,55,.35);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{transform:scale(1.05)}}
+
+/* ============ CARD ============ */
+#card{opacity:0;transition:opacity 1s}
+#card.show{opacity:1}
+section{padding:72px 20px;position:relative}
+.wrap{max-width:1040px;margin:0 auto}
+.kick{font-size:.75rem;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);text-align:center}
+.title{font-family:var(--script);font-weight:400;color:var(--brown);text-align:center;font-size:clamp(2.6rem,8vw,4.2rem);margin:.1em 0 .5em;line-height:1.1}
+.lead{font-family:var(--serif);font-style:italic;font-size:1.25rem;color:var(--muted);text-align:center;max-width:620px;margin:-.6em auto 2.2em;text-wrap:balance}
+
+/* hero */
+.hero{min-height:100svh;display:flex;align-items:center;overflow:hidden;padding:40px 20px}
+.hero .bgimg{position:absolute;inset:0;background:url(/cumple/img/fondo.jpg) center/cover;opacity:.13;filter:grayscale(.5)}
+.hero .bgimg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--bg) 0%,rgba(235,231,227,.4) 60%,var(--bg) 100%)}
+.hero .tag{position:absolute;top:22px;right:24px;font-size:.7rem;letter-spacing:.3em;color:var(--brown);font-weight:500;z-index:2}
+.hero .tag::after{content:"";display:block;height:1px;background:var(--brown);margin-top:4px;opacity:.6}
+.hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:1.05fr 1fr;gap:20px;align-items:center;width:100%}
+.hero-text{text-align:center}
+.hero-text .happy{font-family:var(--script);color:var(--brown);font-size:clamp(3.6rem,10vw,6.8rem);line-height:.9;margin:0}
+.hero-text .happy span{display:block;font-size:.72em;margin-bottom:.05em}
+.flourish{width:min(240px,60%);margin:10px auto 18px;color:var(--brown);opacity:.7}
+.hero-text .name{font-family:var(--script);color:var(--rose);font-size:clamp(3rem,9vw,5.6rem);line-height:1;margin:0 0 .25em}
+.hero-text .quote{font-size:.95rem;color:var(--ink);max-width:360px;margin:0 auto;line-height:1.6}
+.hero-photo{position:relative}
+.hero-photo img{width:100%;max-width:480px;margin:0 auto;filter:drop-shadow(0 18px 30px rgba(0,0,0,.18));transform:rotate(1.5deg)}
+.scroll-hint{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);font-size:.7rem;letter-spacing:.25em;color:var(--muted);text-transform:uppercase;z-index:2;animation:hint 2s infinite}
+@keyframes hint{50%{transform:translate(-50%,6px)}}
+@media (max-width:760px){
+  .hero-grid{grid-template-columns:1fr}
+  .hero-photo{order:-1;max-width:330px;margin:20px auto 0}
+  .hero{padding-top:60px}
+}
+
+/* qualities */
+.qualities{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;max-width:900px;margin:0 auto}@media (min-width:760px){.qualities{grid-template-columns:repeat(3,1fr);gap:18px}}
+.quality{background:var(--paper);border-radius:20px;padding:22px 14px;box-shadow:0 8px 24px var(--shadow);text-align:center}
+.quality .ic{font-size:1.8rem}
+.quality h3{font-family:var(--serif);font-weight:600;font-size:1.45rem;margin:.3em 0 .25em;color:var(--brown)}
+.quality p{margin:0;line-height:1.65;font-size:.95rem}
+
+/* year achievements */
+.year{background:var(--paper)}
+.timeline{max-width:640px;margin:0 auto;position:relative;padding-left:34px}
+.timeline::before{content:"";position:absolute;left:11px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--gold),var(--rose))}
+.tl{position:relative;margin-bottom:28px}
+.tl::before{content:"";position:absolute;left:-29px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--paper);border:3px solid var(--gold)}
+.tl h3{font-family:var(--serif);font-weight:600;font-size:1.4rem;margin:0;color:var(--brown)}
+.tl p{margin:.3em 0 0;line-height:1.7}
+
+/* gallery */
+.gallery{columns:3 150px;column-gap:14px}
+.polaroid{break-inside:avoid;background:#fff;padding:10px 10px 0;margin:0 0 16px;border-radius:6px;box-shadow:0 10px 26px var(--shadow);transition:transform .3s}
+.polaroid:nth-child(odd){transform:rotate(-1.2deg)}
+.polaroid:nth-child(even){transform:rotate(1.2deg)}
+.polaroid:hover{transform:rotate(0) scale(1.02)}
+.polaroid img{width:100%;border-radius:3px}
+.polaroid figcaption{font-family:var(--script);font-size:1.6rem;color:var(--brown);text-align:center;padding:8px 6px 10px;line-height:1.1}
+
+/* my part */
+.mypart{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;max-width:900px;margin:0 auto}
+.mp{border:1.5px solid var(--line);border-radius:20px;padding:22px;background:rgba(255,255,255,.4)}
+.mp b{display:block;font-family:var(--serif);font-size:1.35rem;color:var(--brown);font-weight:600;margin-bottom:.2em}
+.mp span{line-height:1.65}
+
+/* letter */
+.letter-sec{background:linear-gradient(var(--bg),#e5ddd5)}
+.letter{max-width:640px;margin:0 auto;background:var(--paper);border-radius:6px;padding:44px 34px;box-shadow:0 20px 50px var(--shadow);position:relative;
+  background-image:repeating-linear-gradient(transparent 0 33px,rgba(180,138,90,.13) 33px 34px)}
+.letter::before{content:"";position:absolute;top:-14px;left:50%;transform:translateX(-50%) rotate(-3deg);width:120px;height:28px;background:rgba(201,139,128,.45)}
+.letter p{font-family:var(--serif);font-size:1.28rem;line-height:1.6;margin:0 0 1em}
+.letter .hi{font-family:var(--script);font-size:2.4rem;color:var(--brown);margin-bottom:.4em}
+.letter .sign{font-family:var(--script);font-size:2.6rem;color:var(--rose);text-align:right;margin:0}
+
+/* finale */
+.finale{text-align:center;min-height:90svh;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#bigcake{width:min(260px,70vw);cursor:pointer;margin:10px auto 6px}
+#bigcake .flame{transform-origin:50% 100%;animation:flick .25s infinite alternate}
+#bigcake.out .flame{animation:none;opacity:0;transition:opacity .4s}
+#bigcake .smoke{opacity:0}
+#bigcake.out .smoke{animation:smoke 1.6s ease-out forwards}
+@keyframes smoke{0%{opacity:.7;transform:translateY(0)}100%{opacity:0;transform:translateY(-30px)}}
+.finale .hint{color:var(--muted);font-size:.9rem}
+.finale .wish{font-family:var(--script);font-size:clamp(2.8rem,9vw,4.6rem);color:var(--brown);margin:.3em 0 0;opacity:0;transform:translateY(10px);transition:all 1s}
+.finale .wish.on{opacity:1;transform:none}
+footer{text-align:center;padding:30px 20px 50px;color:var(--muted);font-size:.8rem;letter-spacing:.15em}
+
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .9s,transform .9s}
+.reveal.in{opacity:1;transform:none}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+
+<!-- ================= GAME ================= -->
+<div id="gate">
+  <div class="gate-head">
+    <div class="kicker">Antes de tu regalo…</div>
+    <h1>Un pequeño reto</h1>
+    <p>Ayuda a la cumpleañera a llegar a su pastel. Cada respuesta correcta es un salto 🎂</p>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="sun"></div>
+    <div class="cloud" style="width:16%;top:14%;left:0;animation-delay:-4s"></div>
+    <div class="cloud" style="width:11%;top:26%;left:0;animation-delay:-13s;animation-duration:30s"></div>
+    <div id="steps"></div>
+    <div id="cake">
+      <svg viewBox="0 0 70 70" aria-hidden="true">
+        <rect x="30" y="8" width="3" height="12" rx="1" fill="#e7b4a9"/><rect x="38" y="8" width="3" height="12" rx="1" fill="#b4d1e3"/>
+        <ellipse class="flame" cx="31.5" cy="6" rx="2.2" ry="3.6" fill="#f6b93b"/><ellipse class="flame" cx="39.5" cy="6" rx="2.2" ry="3.6" fill="#f6b93b"/>
+        <rect x="14" y="20" width="42" height="18" rx="4" fill="#f7d6c9"/><path d="M14 26q5 6 10 0t10 0 10 0 12 0v-2H14z" fill="#fff"/>
+        <rect x="8" y="38" width="54" height="22" rx="5" fill="#c98b80"/><path d="M8 44q6 7 13 0t14 0 13 0 14 0v-3H8z" fill="#f7e3df"/>
+        <rect x="4" y="60" width="62" height="4" rx="2" fill="#b48a5a"/>
+      </svg>
+    </div>
+    <div id="player" class="idle">
+      <svg viewBox="0 0 60 86" aria-hidden="true">
+        <!-- hair back -->
+        <path d="M16 26c-4 14-3 30 2 40h24c5-10 6-26 2-40z" fill="#2b1d17"/>
+        <!-- dress -->
+        <path d="M20 46h20l8 26H12z" fill="#fff" stroke="#e5d6cc"/>
+        <circle cx="24" cy="56" r="1.4" fill="#e7a899"/><circle cx="34" cy="62" r="1.4" fill="#e7a899"/><circle cx="28" cy="67" r="1.4" fill="#e7a899"/><circle cx="38" cy="54" r="1.4" fill="#e7a899"/>
+        <!-- legs -->
+        <rect x="22" y="72" width="4" height="10" rx="2" fill="#e9c2a6"/><rect x="34" y="72" width="4" height="10" rx="2" fill="#e9c2a6"/>
+        <ellipse cx="24" cy="83" rx="4" ry="2.4" fill="#6b4a37"/><ellipse cx="36" cy="83" rx="4" ry="2.4" fill="#6b4a37"/>
+        <!-- arms -->
+        <path d="M20 48l-7 12" stroke="#e9c2a6" stroke-width="4" stroke-linecap="round"/><path d="M40 48l7 12" stroke="#e9c2a6" stroke-width="4" stroke-linecap="round"/>
+        <!-- face -->
+        <circle cx="30" cy="30" r="13" fill="#f1cfb5"/>
+        <path d="M17 30c0-10 6-16 13-16s13 6 13 16c-3-5-7-8-13-8s-10 3-13 8z" fill="#2b1d17"/>
+        <circle cx="25" cy="31" r="1.6" fill="#2b1d17"/><circle cx="35" cy="31" r="1.6" fill="#2b1d17"/>
+        <ellipse cx="22" cy="35" rx="2.4" ry="1.4" fill="#e7a899" opacity=".7"/><ellipse cx="38" cy="35" rx="2.4" ry="1.4" fill="#e7a899" opacity=".7"/>
+        <path d="M27 37q3 2.5 6 0" stroke="#a5523f" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+        <!-- hat -->
+        <ellipse cx="30" cy="18" rx="22" ry="5" fill="#d9bf9c"/>
+        <path d="M19 18c0-9 5-13 11-13s11 4 11 13z" fill="#e3cba9"/>
+        <path d="M19.5 15h21v3h-21z" fill="#6b4a37"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="qcard" id="qcard">
+    <div class="qnum" id="qnum"></div>
+    <h2 id="qtext"></h2>
+    <div class="opts" id="opts"></div>
+    <div class="feedback" id="feedback" aria-live="polite"></div>
+    <div class="dots" id="dots"></div>
+  </div>
+
+  <div class="qcard hidden" id="won">
+    <div class="qnum">¡Lo lograste!</div>
+    <h2>Sabía que me conoces muy bien 😌<br>Tu regalo te espera…</h2>
+    <button class="enter" id="enterBtn">🎁 Abrir mi regalo</button>
+  </div>
+</div>
+
+<!-- ================= CARD ================= -->
+<main id="card" class="hidden">
+
+  <section class="hero">
+    <div class="bgimg"></div>
+    <div class="tag">24 · 12 · 2026</div>
+    <div class="wrap hero-grid">
+      <div class="hero-text reveal">
+        <h1 class="happy"><span>Feliz</span>Cumpleaños</h1>
+        <svg class="flourish" viewBox="0 0 240 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+          <path d="M4 12h86M150 12h86"/><path d="M96 12c8-10 20-10 24 0 4 10 16 10 24 0M120 12c-4-8-14-8-14 0s10 8 14 0 14-8 14 0-10 8-14 0"/>
+        </svg>
+        <p class="name">Fernanda</p>
+        <p class="quote">Hoy el mundo celebra a una mujer increíble.<br>Y yo tengo la suerte de celebrarlo a tu lado.</p>
+      </div>
+      <div class="hero-photo reveal"><img src="/cumple/img/hero.webp" alt="Fernanda"></div>
+    </div>
+    <div class="scroll-hint">Desliza ↓</div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="kick reveal">Lo que veo en ti</div>
+      <h2 class="title reveal">Eres única</h2>
+      <div class="qualities">
+        <div class="quality reveal"><div class="ic">💪</div><h3>Tu fuerza</h3><p>Has pasado por mucho y sigues de pie, siempre con la frente en alto.</p></div>
+        <div class="quality reveal"><div class="ic">😊</div><h3>Tu sonrisa</h3><p>Cuando sonríes todo se arregla un poquito. Es mi cosa favorita.</p></div>
+        <div class="quality reveal"><div class="ic">🤍</div><h3>Tu corazón</h3><p>Detrás de esa mujer fuerte hay alguien muy tierna. Yo la conozco.</p></div>
+        <div class="quality reveal"><div class="ic">🏡</div><h3>Tu independencia</h3><p>Construyes tu vida con tus propias manos, lejos de casa y sin miedo.</p></div>
+        <div class="quality reveal"><div class="ic">✨</div><h3>Tu alegría</h3><p>Conviertes una comida simple en un momento que no se olvida.</p></div>
+        <div class="quality reveal"><div class="ic">🌹</div><h3>Tu belleza</h3><p>Por fuera y por dentro. Y no lo digo solo porque es tu cumpleaños 😉</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="year">
+    <div class="wrap">
+      <div class="kick reveal">Tu 2026</div>
+      <h2 class="title reveal">Todo lo que lograste</h2>
+      <p class="lead reveal">Este año no fue fácil, pero mira todo lo que hiciste</p>
+      <div class="timeline">
+        <div class="tl reveal"><h3>Tu propio hogar</h3><p>Te mudaste a tu nuevo apartamento. Un lugar tuyo, para empezar algo nuevo.</p></div>
+        <div class="tl reveal"><h3>Lejos de casa</h3><p>Otro año lejos de Colombia y de tu familia, y aun así saliste adelante sola.</p></div>
+        <div class="tl reveal"><h3>Tu trabajo</h3><p>Trabajaste duro todo el año, sin rendirte, aunque a veces estabas cansada.</p></div>
+        <div class="tl reveal"><h3>Escucharte a ti misma</h3><p>Aprendiste a cuidarte y a darte tu espacio cuando lo necesitabas.</p></div>
+        <div class="tl reveal"><h3>Seguir siendo tú</h3><p>Con todo lo que pasó, nunca perdiste tu luz. Eso es lo más bonito de todo.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="kick reveal">Nuestro año</div>
+      <h2 class="title reveal">Momentos contigo</h2>
+      <div class="gallery">
+        <figure class="polaroid reveal"><img src="/cumple/img/parque.jpg" alt="" loading="lazy"><figcaption>Tus besitos</figcaption></figure>
+        <figure class="polaroid reveal"><img src="/cumple/img/atardecer.jpg" alt="" loading="lazy"><figcaption>Atardeceres juntos</figcaption></figure>
+        <figure class="polaroid reveal"><img src="/cumple/img/ramen.jpg" alt="" loading="lazy"><figcaption>Nuestras comidas</figcaption></figure>
+        <figure class="polaroid reveal"><img src="/cumple/img/juntos.jpg" alt="" loading="lazy"><figcaption>Tú y yo</figcaption></figure>
+        <figure class="polaroid reveal"><img src="/cumple/img/abrazo.jpg" alt="" loading="lazy"><figcaption>Mi lugar favorito</figcaption></figure>
+        <figure class="polaroid reveal"><img src="/cumple/img/avion.jpg" alt="" loading="lazy"><figcaption>Viajes contigo</figcaption></figure>
+        <figure class="polaroid reveal"><img src="/cumple/img/cena.jpg" alt="" loading="lazy"><figcaption>Noches especiales</figcaption></figure>
+        <figure class="polaroid reveal"><img src="/cumple/img/ascensor.jpg" alt="" loading="lazy"><figcaption>Fotos en el ascensor</figcaption></figure>
+        <figure class="polaroid reveal"><img src="/cumple/img/beso.jpg" alt="" loading="lazy"><figcaption>Siempre así</figcaption></figure>
+        <figure class="polaroid reveal"><img src="/cumple/img/food.jpg" alt="" loading="lazy"><figcaption>Food 8am–12am</figcaption></figure>
+        <figure class="polaroid reveal"><img src="/cumple/img/noche.jpg" alt="" loading="lazy"><figcaption>Tu risa</figcaption></figure>
+        <figure class="polaroid reveal"><img src="/cumple/img/mano.jpg" alt="" loading="lazy"><figcaption>Tu mano en la mía</figcaption></figure>
+        <figure class="polaroid reveal"><img src="/cumple/img/taza.jpg" alt="" loading="lazy"><figcaption>All you need is love</figcaption></figure>
+        <figure class="polaroid reveal"><img src="/cumple/img/cielo.jpg" alt="" loading="lazy"><figcaption>Nuestro cielo</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="kick reveal">Mi parte en tu año</div>
+      <h2 class="title reveal">Yo, a tu lado</h2>
+      <div class="mypart">
+        <div class="mp reveal"><b>En los días buenos</b><span>Reímos, comimos rico, viajamos y nos tomamos mil fotos.</span></div>
+        <div class="mp reveal"><b>Y en los difíciles</b><span>Aunque a veces estuvimos lejos, nunca dejé de pensar en ti.</span></div>
+        <div class="mp reveal"><b>Te hice reír</b><span>Y a veces enojar también, lo sé 🙈 Pero siempre con amor.</span></div>
+        <div class="mp reveal"><b>Crucé el mundo</b><span>Para estar contigo hoy, en tu día. No lo cambiaría por nada.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="letter-sec">
+    <div class="wrap">
+      <div class="kick reveal">Qué suerte la mía</div>
+      <h2 class="title reveal">Para ti</h2>
+      <div class="letter reveal">
+        <p class="hi">Mi amor,</p>
+        <p>Hoy cumples años y yo estoy aquí, contigo. Crucé medio mundo para estar a tu lado en este día, y no hay otro lugar donde quisiera estar.</p>
+        <p>Este año no fue fácil. Tuvimos momentos muy lindos y momentos difíciles, nos alejamos y nos volvimos a encontrar. Pero en todo ese camino nunca dejé de ver lo increíble que eres.</p>
+        <p>Te vi luchar en una ciudad lejos de tu familia, te vi mudarte a tu propio lugar, te vi levantarte cada vez que el día te pesaba. Eso es fuerza de verdad, y te admiro mucho.</p>
+        <p>No sé todo lo que nos trae el futuro, pero sí sé lo que siento hoy: soy muy afortunado de vivir este día contigo.</p>
+        <p>Gracias por cada risa, cada comida, cada abrazo y cada momento que compartimos. Que este nuevo año te traiga paz, amor y todo lo que sueñas. Te lo mereces todo.</p>
+        <p>Feliz cumpleaños, mi hermosa.</p>
+        <p class="sign">Te amo, Orr</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="finale">
+    <div class="kick reveal">Último paso</div>
+    <h2 class="title reveal">Pide un deseo</h2>
+    <svg id="bigcake" viewBox="0 0 200 190" role="button" aria-label="Soplar las velas" tabindex="0">
+      <g class="smoke" fill="#bbb"><circle cx="70" cy="20" r="5"/><circle cx="100" cy="14" r="5"/><circle cx="130" cy="20" r="5"/></g>
+      <rect x="66" y="30" width="8" height="34" rx="3" fill="#e7b4a9"/><rect x="96" y="24" width="8" height="40" rx="3" fill="#b4d1e3"/><rect x="126" y="30" width="8" height="34" rx="3" fill="#f3d38a"/>
+      <ellipse class="flame" cx="70" cy="24" rx="6" ry="10" fill="#f6b93b"/><ellipse class="flame" cx="100" cy="18" rx="6" ry="10" fill="#f6b93b"/><ellipse class="flame" cx="130" cy="24" rx="6" ry="10" fill="#f6b93b"/>
+      <ellipse class="flame" cx="70" cy="27" rx="2.5" ry="5" fill="#fff3c4"/><ellipse class="flame" cx="100" cy="21" rx="2.5" ry="5" fill="#fff3c4"/><ellipse class="flame" cx="130" cy="27" rx="2.5" ry="5" fill="#fff3c4"/>
+      <rect x="40" y="64" width="120" height="44" rx="10" fill="#f7d6c9"/><path d="M40 78q10 14 20 0t20 0 20 0 20 0 20 0 20 0v-8H40z" fill="#fff"/>
+      <rect x="22" y="108" width="156" height="56" rx="12" fill="#c98b80"/><path d="M22 124q13 15 26 0t26 0 26 0 26 0 26 0 26 0v-8H22z" fill="#f7e3df"/>
+      <rect x="10" y="164" width="180" height="10" rx="5" fill="#b48a5a"/>
+    </svg>
+    <p class="hint" id="blowHint">Toca el pastel para soplar las velas 🎂</p>
+    <p class="wish" id="wish">Feliz cumpleaños, mi amor</p>
+  </section>
+
+  <footer>HECHO CON AMOR · PARA FERNANDA · 2026</footer>
+</main>
+
+<script>
+/* ===== Questions: edit freely. "a" = index of the correct option (0,1,2) ===== */
+const QUESTIONS = [
+  { q: "Qué fue lo primero que te dije?", o: ["Estás triste?", "Qué culo rico tienes!", "Hola guapa, quieres ser mía?"], a: 0 },
+  { q: "Dónde nos conocimos?", o: ["En Bogotá", "En Palomino", "En Tinder del futuro"], a: 1 },
+  { q: "Cuál es nuestra comida favorita juntos?", o: ["Ramen", "Ensalada sin nada", "Pizza de gasolinera"], a: 0 },
+  { q: "Quién vino desde el otro lado del mundo para tu cumpleaños?", o: ["Papá Noel", "Orr, obvio", "Un mariachi perdido"], a: 1 },
+];
+const WRONG = ["Jajaja casi 😅 intenta otra vez", "Mmm… segura? 🤨", "Te voy a acusar con tu mamá 😂", "Nooo, piénsalo bien mi amor", "Eso duele un poquito 💔 otra vez"];
+const RIGHT = ["Esoo! 🎉", "Correcto mi amor 😍", "Sabía que te acordabas 🤍", "Muy bien! 👏", "Perfecta como siempre ✨"];
+
+const stage = document.getElementById("stage"), stepsEl = document.getElementById("steps");
+const player = document.getElementById("player"), cake = document.getElementById("cake");
+const N = QUESTIONS.length;
+// step positions in % of stage (left, bottom, width)
+const STEPS = Array.from({ length: N + 1 }, (_, i) => ({ l: 3 + i * (70 / N), b: 8 + i * (58 / N), w: i === N ? 24 : 15 }));
+STEPS.forEach((s, i) => {
+  const d = document.createElement("div");
+  d.className = "step"; d.style.left = s.l + "%"; d.style.bottom = s.b + "%"; d.style.width = s.w + "%";
+  if (i > 0 && i < N) d.innerHTML = `<span class="num">${i}</span>`;
+  stepsEl.appendChild(d);
+});
+const last = STEPS[N];
+cake.style.left = (last.l + 10) + "%"; cake.style.bottom = (last.b + 5.5) + "%";
+function placePlayer(i) {
+  const s = STEPS[i];
+  const left = s.l + 2;
+  return { left, bottom: s.b + 5.5 };
+}
+let cur = 0, qi = 0, locked = false;
+function setPos(p) { player.style.left = p.left + "%"; player.style.bottom = p.bottom + "%"; }
+setPos(placePlayer(0));
+
+function jumpTo(i, done) {
+  const a = placePlayer(cur), b = placePlayer(i);
+  player.classList.remove("idle");
+  const mid = { left: (a.left + b.left) / 2, bottom: Math.max(a.bottom, b.bottom) + 16 };
+  const anim = player.animate([
+    { left: a.left + "%", bottom: a.bottom + "%", transform: "scale(1,.9)" },
+    { left: mid.left + "%", bottom: mid.bottom + "%", transform: "scale(.95,1.08) rotate(-6deg)" },
+    { left: b.left + "%", bottom: b.bottom + "%", transform: "scale(1.08,.9)" },
+    { left: b.left + "%", bottom: b.bottom + "%", transform: "scale(1,1)" }
+  ], { duration: 750, easing: "ease-in-out" });
+  anim.onfinish = () => { setPos(b); cur = i; player.classList.add("idle"); stepsEl.children[i].classList.add("done"); done && done(); };
+}
+
+const qnum = document.getElementById("qnum"), qtext = document.getElementById("qtext"), opts = document.getElementById("opts"),
+      fb = document.getElementById("feedback"), dots = document.getElementById("dots");
+dots.innerHTML = QUESTIONS.map(() => "<i></i>").join("");
+function renderQ() {
+  const Q = QUESTIONS[qi];
+  qnum.textContent = `Pregunta ${qi + 1} de ${N}`;
+  qtext.textContent = Q.q;
+  fb.textContent = "";
+  opts.innerHTML = "";
+  Q.o.forEach((t, i) => {
+    const b = document.createElement("button");
+    b.className = "opt"; b.textContent = t;
+    b.onclick = () => answer(i, b);
+    opts.appendChild(b);
+  });
+  [...dots.children].forEach((d, i) => d.classList.toggle("on", i < qi));
+}
+function answer(i, btn) {
+  if (locked) return;
+  const Q = QUESTIONS[qi];
+  if (i === Q.a) {
+    locked = true; btn.classList.add("ok");
+    fb.textContent = RIGHT[qi % RIGHT.length];
+    jumpTo(qi + 1, () => {
+      qi++; locked = false;
+      if (qi === N) return win();
+      renderQ();
+    });
+  } else {
+    btn.classList.add("no"); btn.disabled = true;
+    fb.textContent = WRONG[Math.floor(Math.random() * WRONG.length)];
+    player.classList.remove("shake"); void player.offsetWidth; player.classList.add("shake");
+  }
+}
+function win() {
+  [...dots.children].forEach(d => d.classList.add("on"));
+  cake.classList.add("lit");
+  document.getElementById("qcard").classList.add("hidden");
+  document.getElementById("won").classList.remove("hidden");
+  confetti(120);
+}
+renderQ();
+
+document.getElementById("enterBtn").onclick = () => {
+  document.getElementById("gate").classList.add("hidden");
+  const card = document.getElementById("card");
+  card.classList.remove("hidden");
+  window.scrollTo(0, 0);
+  requestAnimationFrame(() => card.classList.add("show"));
+  confetti(160);
+};
+
+/* reveal on scroll */
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .12 });
+document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+
+/* blow candles */
+const bigcake = document.getElementById("bigcake");
+function blow() {
+  if (bigcake.classList.contains("out")) return;
+  bigcake.classList.add("out");
+  document.getElementById("blowHint").textContent = "Que se cumplan todos tus deseos ✨";
+  document.getElementById("wish").classList.add("on");
+  confetti(220);
+}
+bigcake.addEventListener("click", blow);
+bigcake.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); blow(); } });
+
+/* tiny confetti */
+const cv = document.getElementById("confetti"), cx = cv.getContext("2d");
+let parts = [], running = false;
+function fit() { cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; }
+addEventListener("resize", fit); fit();
+const COLORS = ["#c98b80", "#b48a5a", "#e7b4a9", "#f3d38a", "#b4d1e3", "#6b4a37", "#ffffff"];
+function confetti(n) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const W = cv.width, H = cv.height;
+  for (let i = 0; i < n; i++) parts.push({
+    x: W / 2 + (Math.random() - .5) * W * .3, y: H * .35, vx: (Math.random() - .5) * 18 * devicePixelRatio,
+    vy: (-Math.random() * 16 - 6) * devicePixelRatio, s: (5 + Math.random() * 6) * devicePixelRatio,
+    r: Math.random() * 6, vr: (Math.random() - .5) * .3, c: COLORS[i % COLORS.length], heart: Math.random() < .18, life: 0
+  });
+  if (!running) { running = true; requestAnimationFrame(tick); }
+}
+function heart(x, y, s) {
+  cx.beginPath(); cx.moveTo(0, s * .3);
+  cx.bezierCurveTo(0, 0, -s * .5, 0, -s * .5, s * .3); cx.bezierCurveTo(-s * .5, s * .6, 0, s * .8, 0, s);
+  cx.bezierCurveTo(0, s * .8, s * .5, s * .6, s * .5, s * .3); cx.bezierCurveTo(s * .5, 0, 0, 0, 0, s * .3); cx.fill();
+}
+function tick() {
+  cx.clearRect(0, 0, cv.width, cv.height);
+  parts = parts.filter(p => p.y < cv.height + 40 && p.life < 400);
+  for (const p of parts) {
+    p.life++; p.vy += .35 * devicePixelRatio; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+    cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillStyle = p.c;
+    if (p.heart) heart(0, 0, p.s * 1.6); else cx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
+    cx.restore();
+  }
+  if (parts.length) requestAnimationFrame(tick); else { running = false; cx.clearRect(0, 0, cv.width, cv.height); }
+}
+</script>
+</body>
+</html>
