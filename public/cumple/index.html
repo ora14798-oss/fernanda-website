@@ -64,6 +64,18 @@ button{font-family:inherit;cursor:pointer}
 .enter{display:inline-flex;align-items:center;gap:10px;margin-top:8px;border:none;border-radius:99px;padding:15px 30px;
   background:var(--brown);color:#fff;font-size:1.05rem;letter-spacing:.03em;box-shadow:0 10px 24px rgba(107,74,55,.35);animation:pulse 1.6s infinite}
 @keyframes pulse{50%{transform:scale(1.05)}}
+/* runner (part 1) */
+.runwrap{width:100%;max-width:520px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.runner{position:relative;width:100%;aspect-ratio:520/300;border-radius:22px;overflow:hidden;background:#f9e9de;box-shadow:0 18px 40px var(--shadow);
+  touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;cursor:pointer}
+.runner canvas{display:block;width:100%;height:100%}
+.run-ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px 22px;
+  background:rgba(246,239,232,.84);cursor:default}
+.run-ov h3{font-family:var(--serif);font-weight:600;font-size:clamp(1.15rem,4.6vw,1.5rem);color:var(--brown);margin:0 0 .3em;line-height:1.2}
+.run-ov p{margin:0 0 .9em;color:var(--ink);font-size:clamp(.8rem,3.3vw,.92rem);line-height:1.5;max-width:340px}
+.run-btn{border:none;border-radius:99px;padding:11px 28px;background:var(--brown);color:#fff;font-size:1rem;letter-spacing:.02em;box-shadow:0 8px 20px rgba(107,74,55,.3)}
+.run-btn:active{transform:scale(.97)}
+.run-hint{margin:0;font-size:.8rem;color:var(--muted);text-align:center}
 /* laptop/desktop: game and question side by side so everything fits on one screen */
 @media (min-width:900px){
   #gate{display:grid;grid-template-columns:minmax(0,560px) minmax(0,420px);grid-template-areas:"head head" "stage card";
@@ -71,6 +83,7 @@ button{font-family:inherit;cursor:pointer}
   .gate-head{grid-area:head;justify-self:center}
   .stage{grid-area:stage;max-width:none;align-self:center}
   #gate .qcard{grid-area:card;max-width:none;align-self:center}
+  .runwrap{grid-column:1/-1;grid-row:2;justify-self:center}
 }
 
 /* ============ CARD ============ */
@@ -176,12 +189,31 @@ footer{text-align:center;padding:30px 20px 50px;color:var(--muted);font-size:.8r
 <!-- ================= GAME ================= -->
 <div id="gate">
   <div class="gate-head">
-    <div class="kicker">Antes de tu regalo…</div>
+    <div class="kicker" id="gateKicker">Antes de tu regalo… · Parte 1 de 2</div>
     <h1>Un pequeño reto</h1>
-    <p>Ayuda a la cumpleañera a llegar a su pastel. Cada respuesta correcta es un salto 🎂</p>
+    <p id="gateSub">Ayuda a la cumpleañera a llegar a la meta 🏁</p>
   </div>
 
-  <div class="stage" id="stage">
+  <!-- PART 1: runner -->
+  <div class="runwrap" id="runWrap">
+    <div class="runner" id="runner">
+      <canvas id="runCanvas" aria-label="Carrerita: toca para saltar"></canvas>
+      <div class="run-ov" id="runStart">
+        <h3>Primero, una carrerita 🏃‍♀️</h3>
+        <p>Toca la pantalla para saltar los cactus y los regalos. Atrapa corazones y llega a la meta.</p>
+        <button class="run-btn" id="runGo">Empezar</button>
+      </div>
+      <div class="run-ov hidden" id="runEnd">
+        <h3>Llegaste a la meta! 🎉</h3>
+        <p id="runScore">Atrapaste 0 corazones 🤍</p>
+        <button class="run-btn" id="runNext">Seguir →</button>
+      </div>
+    </div>
+    <p class="run-hint hidden" id="runHint">Toca la pantalla (o la barra espaciadora) para saltar</p>
+  </div>
+
+  <!-- PART 2: steps quiz -->
+  <div class="stage hidden" id="stage">
     <div class="sun"></div>
     <div class="cloud" style="width:16%;top:14%;left:0;animation-delay:-4s"></div>
     <div class="cloud" style="width:11%;top:26%;left:0;animation-delay:-13s;animation-duration:30s"></div>
@@ -221,7 +253,7 @@ footer{text-align:center;padding:30px 20px 50px;color:var(--muted);font-size:.8r
     </div>
   </div>
 
-  <div class="qcard" id="qcard">
+  <div class="qcard hidden" id="qcard">
     <div class="qnum" id="qnum"></div>
     <h2 id="qtext"></h2>
     <div class="opts" id="opts"></div>
@@ -454,6 +486,229 @@ document.getElementById("enterBtn").onclick = () => {
   requestAnimationFrame(() => card.classList.add("show"));
   confetti(160);
 };
+
+/* ===== PART 1: easy endless runner (no game over) ===== */
+{
+  const W = 520, H = 300, GROUND = 250, PX = 70, PW = 38, PH = 54;
+  const SPEED = 165, GRAV = 1800, JUMPV = 640;
+  const box = document.getElementById("runner"), cvs = document.getElementById("runCanvas"), g = cvs.getContext("2d");
+  const startOv = document.getElementById("runStart"), endOv = document.getElementById("runEnd"), hint = document.getElementById("runHint");
+  const DPR = Math.min(2, window.devicePixelRatio || 1);
+  cvs.width = W * DPR; cvs.height = H * DPR; g.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+  // same character as the quiz: serialize the #player SVG into an image
+  let svgStr = document.querySelector("#player svg").outerHTML;
+  if (!/xmlns=/.test(svgStr)) svgStr = svgStr.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
+  svgStr = svgStr.replace("<svg", '<svg width="60" height="86"');
+  const hero = new Image();
+  hero.onload = () => { if (!running) draw(); };
+  hero.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgStr);
+
+  const MSGS = ["Uy! no pasa nada 😅", "Casi! sigue 💪", "Jaja tranquila, sigue corriendo", "Ups! 🙈"];
+  const rand = (a, b) => a + Math.random() * (b - a);
+
+  // course: exactly 10 obstacles, then the finish line
+  const obs = [];
+  let ox = 600;
+  for (let i = 0; i < 10; i++) {
+    const cactus = Math.random() < .5;
+    obs.push({ x: ox, type: cactus ? "cactus" : "gift", w: cactus ? 26 : rand(26, 32), h: cactus ? rand(30, 40) : rand(24, 30),
+               hit: false, a: 1, heart: true, ph: Math.random() * 6 });
+    if (i < 9) ox += rand(300, 440);
+  }
+  const FINISH = ox + 400;
+  const clouds = [{ x: 60, y: 46, w: 70 }, { x: 260, y: 80, w: 50 }, { x: 420, y: 36, w: 60 }];
+
+  let running = false, done = false, last = 0, t = 0, dist = 0, h = 0, vy = 0, onGround = true;
+  let stumble = 0, msg = "", msgT = 0, hearts = 0;
+  const puffs = [], pops = [];
+
+  function rr(x, y, w, hh, r) { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, hh, r); else g.rect(x, y, w, hh); }
+  function heartShape(cx, top, s) {
+    g.beginPath(); g.moveTo(cx, top + s * .3);
+    g.bezierCurveTo(cx, top, cx - s * .5, top, cx - s * .5, top + s * .3);
+    g.bezierCurveTo(cx - s * .5, top + s * .6, cx, top + s * .8, cx, top + s);
+    g.bezierCurveTo(cx, top + s * .8, cx + s * .5, top + s * .6, cx + s * .5, top + s * .3);
+    g.bezierCurveTo(cx + s * .5, top, cx, top, cx, top + s * .3);
+  }
+  function puff(n) { for (let i = 0; i < n; i++) puffs.push({ x: PX + PW / 2 + rand(-10, 10), y: GROUND - 2, vx: rand(-30, 20), vy: rand(-30, -8), r: rand(3, 6), life: 0, max: rand(.35, .55) }); }
+  function jump() { if (!running || !onGround) return; vy = JUMPV; onGround = false; puff(5); }
+  const heartPos = o => ({ x: o.x - dist + o.w / 2, y: GROUND - o.h - 58 + Math.sin(t * 3 + o.ph) * 4 });
+
+  function update(dt) {
+    t += dt;
+    const sp = SPEED * (stumble > 0 ? .5 : 1);
+    dist += sp * dt;
+    stumble = Math.max(0, stumble - dt); msgT -= dt;
+    if (!onGround) { vy -= GRAV * dt; h += vy * dt; if (h <= 0) { h = 0; vy = 0; onGround = true; puff(4); } }
+    for (const c of clouds) { c.x -= (8 + sp * .05) * dt; if (c.x < -c.w - 20) { c.x = W + rand(10, 80); c.y = rand(30, 95); } }
+    for (const p of puffs) { p.life += dt; p.x += (p.vx - sp * .6) * dt; p.y += p.vy * dt; p.r += 10 * dt; }
+    for (let i = puffs.length - 1; i >= 0; i--) if (puffs[i].life > puffs[i].max) puffs.splice(i, 1);
+    for (const p of pops) { p.life += dt; p.y -= 30 * dt; }
+    for (let i = pops.length - 1; i >= 0; i--) if (pops[i].life > .8) pops.splice(i, 1);
+
+    // forgiving hitboxes: player shrunk 10px per side, obstacle 5px
+    const top = GROUND - h - PH;
+    const P = { l: PX + 10, r: PX + PW - 10, t: top + 10, b: GROUND - h - 10 };
+    for (const o of obs) {
+      const sx = o.x - dist;
+      if (o.hit) o.a = Math.max(.45, o.a - dt * 2);
+      else if (sx < W && sx + o.w > 0 && P.r > sx + 5 && P.l < sx + o.w - 5 && P.b > GROUND - o.h + 5) {
+        o.hit = true; stumble = .6; msg = MSGS[Math.floor(Math.random() * MSGS.length)]; msgT = 1.4;
+      }
+      if (o.heart) {
+        const hp = heartPos(o);
+        if (hp.x + 10 > PX - 8 && hp.x - 10 < PX + PW + 8 && hp.y + 10 > top - 8 && hp.y - 10 < GROUND - h + 8) {
+          o.heart = false; hearts++; pops.push({ x: hp.x, y: hp.y, life: 0 });
+        }
+      }
+    }
+    if (FINISH - dist <= PX + PW / 2) finish();
+  }
+
+  function drawHills(par, period, rx, ry, color, base) {
+    g.fillStyle = color;
+    const off = (dist * par) % period;
+    for (let k = -1; k <= Math.ceil(W / period) + 1; k++) {
+      g.beginPath(); g.ellipse(k * period - off, base, rx, ry, 0, Math.PI, 0); g.fill();
+    }
+  }
+  function drawObstacle(o) {
+    const sx = o.x - dist, cx = sx + o.w / 2, top = GROUND - o.h;
+    g.globalAlpha = o.a;
+    if (o.type === "cactus") {
+      g.fillStyle = "#8db889";
+      rr(cx - 7, top, 14, o.h, 7); g.fill();
+      rr(cx - 14, top + o.h * .38, 6, o.h * .3, 3); g.fill(); rr(cx - 14, top + o.h * .6, 10, 5, 2.5); g.fill();
+      rr(cx + 8, top + o.h * .22, 6, o.h * .3, 3); g.fill(); rr(cx + 4, top + o.h * .46, 10, 5, 2.5); g.fill();
+      g.strokeStyle = "#6f9c6b"; g.lineWidth = 1.2;
+      g.beginPath(); g.moveTo(cx, top + 5); g.lineTo(cx, GROUND - 3); g.stroke();
+    } else {
+      g.fillStyle = "#e7b4a9"; rr(sx, top + 5, o.w, o.h - 5, 4); g.fill();
+      g.fillStyle = "#f2c9bf"; rr(sx - 2, top, o.w + 4, 8, 3); g.fill();
+      g.fillStyle = "#c98b80"; g.fillRect(cx - 3, top, 6, o.h);
+      g.strokeStyle = "#c98b80"; g.lineWidth = 2.5;
+      g.beginPath(); g.ellipse(cx - 5, top - 3, 5, 3.5, -.4, 0, Math.PI * 2); g.stroke();
+      g.beginPath(); g.ellipse(cx + 5, top - 3, 5, 3.5, .4, 0, Math.PI * 2); g.stroke();
+    }
+    g.globalAlpha = 1;
+  }
+  function drawFinish() {
+    const fx = FINISH - dist;
+    if (fx < -60 || fx > W + 60) return;
+    const l = fx - 36, r = fx + 36, poleTop = GROUND - 112;
+    g.fillStyle = "#6b4a37"; rr(l - 3, poleTop, 6, 112, 3); g.fill(); rr(r - 3, poleTop, 6, 112, 3); g.fill();
+    const by = poleTop + 6, sq = 8;
+    for (let row = 0; row < 2; row++) for (let i = 0; i < 9; i++) {
+      g.fillStyle = (i + row) % 2 ? "#3b2a22" : "#ffffff"; g.fillRect(l + i * sq, by + row * sq, sq, sq);
+    }
+    g.fillStyle = "#f6f3ef"; g.fillRect(l, by + 16, r - l, 18);
+    g.fillStyle = "#6b4a37"; g.font = "600 13px Poppins, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText("META", fx, by + 25.5);
+    [[l, "#c98b80", 0], [r, "#b48a5a", 1.7]].forEach(([x, col, ph]) => {
+      const bob = Math.sin(t * 2.4 + ph) * 3, bx = x + (ph ? 6 : -6), byy = poleTop - 26 + bob;
+      g.strokeStyle = "rgba(107,74,55,.6)"; g.lineWidth = 1; g.beginPath(); g.moveTo(x, poleTop); g.quadraticCurveTo(bx - 3, poleTop - 8, bx, byy + 12); g.stroke();
+      g.fillStyle = col; g.beginPath(); g.ellipse(bx, byy, 9, 12, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "rgba(255,255,255,.45)"; g.beginPath(); g.ellipse(bx - 3, byy - 4, 2.5, 4, -.4, 0, Math.PI * 2); g.fill();
+    });
+  }
+  function drawPlayer() {
+    // soft shadow that shrinks while jumping
+    const k = Math.max(.35, 1 - h / 140);
+    g.fillStyle = `rgba(59,42,34,${.18 * k})`;
+    g.beginPath(); g.ellipse(PX + PW / 2, GROUND + 2, 15 * k, 4 * k, 0, 0, Math.PI * 2); g.fill();
+    if (!hero.complete || !hero.naturalWidth) return;
+    let rot = 0, yoff = 0;
+    if (!onGround) rot = vy > 0 ? -.12 : .08;
+    else if (running) yoff = -Math.abs(Math.sin(t * 13)) * 3;
+    if (stumble > 0) rot += Math.sin(t * 32) * .28 * (stumble / .6);
+    g.save();
+    g.translate(PX + PW / 2, GROUND - h + yoff);
+    g.rotate(rot);
+    g.drawImage(hero, -PW / 2, -PH, PW, PH);
+    g.restore();
+  }
+  function draw() {
+    const sky = g.createLinearGradient(0, 0, 0, GROUND);
+    sky.addColorStop(0, "#fbeee5"); sky.addColorStop(1, "#f3dccd");
+    g.fillStyle = sky; g.fillRect(0, 0, W, H);
+    const sun = g.createRadialGradient(440, 72, 4, 440, 72, 40);
+    sun.addColorStop(0, "#fff6e6"); sun.addColorStop(.6, "#f7dcb9"); sun.addColorStop(1, "rgba(247,220,185,0)");
+    g.fillStyle = sun; g.beginPath(); g.arc(440, 72, 40, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "rgba(255,255,255,.75)";
+    for (const c of clouds) { rr(c.x, c.y, c.w, c.w * .22, 99); g.fill(); rr(c.x + c.w * .2, c.y - c.w * .12, c.w * .45, c.w * .25, 99); g.fill(); }
+    drawHills(.12, 190, 130, 58, "#ecd3c1", GROUND);
+    drawHills(.3, 250, 150, 40, "#e2c2ab", GROUND);
+    // sandy ground with moving dashes
+    g.fillStyle = "#e9d1b1"; g.fillRect(0, GROUND, W, H - GROUND);
+    g.fillStyle = "#d6b68f"; g.fillRect(0, GROUND, W, 3);
+    g.fillStyle = "rgba(150,110,75,.28)";
+    const o1 = dist % 46, o2 = (dist * 1.3) % 70;
+    for (let x = -o1; x < W; x += 46) { rr(x, GROUND + 14, 14, 3, 2); g.fill(); }
+    for (let x = -o2 + 20; x < W; x += 70) { rr(x, GROUND + 32, 9, 3, 2); g.fill(); }
+    drawFinish();
+    for (const o of obs) { const sx = o.x - dist; if (sx > -60 && sx < W + 60) drawObstacle(o); }
+    for (const o of obs) if (o.heart) {
+      const hp = heartPos(o); if (hp.x < -20 || hp.x > W + 20) continue;
+      g.fillStyle = "#d98f86"; heartShape(hp.x, hp.y - 9, 18); g.fill();
+      g.strokeStyle = "#fff"; g.lineWidth = 1.5; g.stroke();
+    }
+    for (const p of puffs) { g.fillStyle = `rgba(214,182,143,${.6 * (1 - p.life / p.max)})`; g.beginPath(); g.arc(p.x, p.y, p.r, 0, Math.PI * 2); g.fill(); }
+    drawPlayer();
+    g.textAlign = "center"; g.textBaseline = "middle";
+    for (const p of pops) { g.globalAlpha = 1 - p.life / .8; g.fillStyle = "#6b4a37"; g.font = "600 14px Poppins, sans-serif"; g.fillText("🤍 +1", p.x, p.y - 14); }
+    g.globalAlpha = 1;
+    // HUD: progress bar + heart counter
+    const prog = Math.min(1, Math.max(0, dist / (FINISH - PX - PW / 2)));
+    g.fillStyle = "rgba(255,255,255,.85)"; rr(16, 13, W - 110, 8, 4); g.fill();
+    g.fillStyle = "#b48a5a"; rr(16, 13, Math.max(8, (W - 110) * prog), 8, 4); g.fill();
+    g.fillStyle = "#6b4a37"; g.font = "600 15px Poppins, sans-serif"; g.textAlign = "right";
+    g.fillText("🤍 " + hearts, W - 16, 17);
+    if (msgT > 0) {
+      g.font = "500 14px Poppins, sans-serif"; g.textAlign = "center";
+      const mw = g.measureText(msg).width + 28;
+      g.globalAlpha = Math.min(1, msgT / .25);
+      g.fillStyle = "rgba(255,255,255,.9)"; rr(W / 2 - mw / 2, 34, mw, 28, 14); g.fill();
+      g.fillStyle = "#6b4a37"; g.fillText(msg, W / 2, 48.5);
+      g.globalAlpha = 1;
+    }
+  }
+  function frame(now) {
+    const dt = Math.min(.033, (now - last) / 1000); last = now;
+    update(dt); draw();
+    if (!done) requestAnimationFrame(frame);
+  }
+  function finish() {
+    if (done) return;
+    done = true; running = false;
+    draw();
+    hint.classList.add("hidden");
+    document.getElementById("runScore").textContent = `Atrapaste ${hearts} ${hearts === 1 ? "corazón" : "corazones"} 🤍`;
+    endOv.classList.remove("hidden");
+    confetti(160);
+  }
+
+  document.getElementById("runGo").addEventListener("click", e => {
+    e.currentTarget.blur();
+    if (running || done) return;
+    startOv.classList.add("hidden"); hint.classList.remove("hidden");
+    running = true; last = performance.now(); requestAnimationFrame(frame);
+  });
+  box.addEventListener("pointerdown", e => { if (e.target.closest("button")) return; if (running) { e.preventDefault(); jump(); } });
+  addEventListener("keydown", e => {
+    if (!running || (e.code !== "Space" && e.key !== "ArrowUp")) return;
+    e.preventDefault(); jump();
+  });
+  document.getElementById("runNext").addEventListener("click", () => {
+    document.getElementById("runWrap").classList.add("hidden");
+    document.getElementById("stage").classList.remove("hidden");
+    document.getElementById("qcard").classList.remove("hidden");
+    document.getElementById("gateKicker").textContent = "Antes de tu regalo… · Parte 2 de 2";
+    document.getElementById("gateSub").textContent = "Ahora sube hasta tu pastel. Cada respuesta correcta es un salto 🎂";
+    window.scrollTo(0, 0);
+  });
+  draw();
+}
 
 /* reveal on scroll */
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .12 });
